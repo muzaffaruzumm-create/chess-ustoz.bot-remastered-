@@ -67,6 +67,15 @@ class GameState:
             c[self.turn] = max(0, c[self.turn] - elapsed)
         return c
 
+    @property
+    def clock_running(self) -> bool:
+        return self._clock_running()
+
+    def abort(self):
+        """O'yinni reytingsiz bekor qiladi."""
+        if self.status in ("active", "waiting"):
+            self.status, self.result, self.reason, self.draw_offer = "finished", "", "aborted", None
+
     def _finish(self, result: str, reason: str):
         self.status = "finished"
         self.result = result

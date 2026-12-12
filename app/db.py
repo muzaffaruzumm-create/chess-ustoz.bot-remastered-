@@ -48,6 +48,7 @@ class Game(Base):
     status: Mapped[str] = mapped_column(String(10), default="waiting")  # waiting | active | finished
     result: Mapped[str] = mapped_column(String(8), default="")   # 1-0 | 0-1 | 1/2-1/2
     reason: Mapped[str] = mapped_column(String(16), default="")  # mate | resign | timeout | draw | ...
+    draw_offer: Mapped[str] = mapped_column(String(1), default="")  # durang taklif qilgan tomon (w | b)
     white_delta: Mapped[int] = mapped_column(Integer, default=0)  # reyting o'zgarishi
     black_delta: Mapped[int] = mapped_column(Integer, default=0)
     last_move_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
@@ -108,19 +109,26 @@ async def dispose():
 
 
 async def upsert_user(tg: dict) -> User:
-    """Telegram foydalanuvchisini topadi yoki yaratadi; ismini yangilab turadi."""
+    """Telegram foydalanuvchisini topadi yoki yaratadi. Bazaga faqat o'zgarish bo'lsa yozadi."""
     async with session() as s:
         user = await s.get(User, tg["id"])
         lang = "ru" if str(tg.get("language_code", "")).startswith("ru") else "uz"
+        name = (tg.get("first_name") or "")[:128]
+        uname = (tg.get("username") or "")[:64]
         if user is None:
-            user = User(id=tg["id"], first_name=(tg.get("first_name") or "")[:128],
-                        username=(tg.get("username") or "")[:64], lang=lang)
+            user = User(id=tg["id"], first_name=name, username=uname, lang=lang)
             s.add(user)
-        else:
-            user.first_name = (tg.get("first_name") or user.first_name)[:128]
-            user.username = (tg.get("username") or "")[:64]
-            user.last_seen = utcnow()
-        await s.commit()
+            await s.commit()
+            return user
+        changed = False
+        if name and user.first_name != name:
+            user.first_name, changed = name, True
+        if user.username != uname:
+            user.username, changed = uname, True
+        if (utcnow() - user.last_seen).total_seconds() > 300:
+            user.last_seen, changed = utcnow(), True
+        if changed:
+            await s.commit()
         return user
 
 

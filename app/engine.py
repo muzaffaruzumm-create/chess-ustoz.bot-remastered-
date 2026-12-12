@@ -90,6 +90,17 @@ class Engine:
         async with self._lock:
             await self._kill()
 
+    def reset(self):
+        """Faqat testlar uchun: boshqa hodisalar siklida qolgan jarayonni tashlab, noldan boshlaydi."""
+        if self._transport is not None:
+            try:
+                self._transport.kill()
+            except Exception:
+                pass
+        self._engine = self._transport = self._cfg_key = None
+        self._lock = asyncio.Lock()
+        self.disabled = False
+
     async def _configure(self, cfg: dict):
         key = tuple(sorted(cfg.items()))
         if key != self._cfg_key:
@@ -97,13 +108,13 @@ class Engine:
             await self._engine.configure({k: v for k, v in cfg.items() if k in opts})
             self._cfg_key = key
 
-    async def _run(self, fn):
+    async def _run(self, fn, timeout: float = CALL_TIMEOUT):
         """Dvigatel bilan ishlash. Xato bo'lsa jarayonni qayta ishga tushirib, bir marta qayta urinadi."""
         async with self._lock:
             for attempt in (1, 2):
                 try:
                     await self._start()
-                    return await asyncio.wait_for(fn(), CALL_TIMEOUT)
+                    return await asyncio.wait_for(fn(), timeout)
                 except FileNotFoundError:
                     log.error("Stockfish topilmadi: %s. Zaxira dvigatel ishlatiladi.", self.path)
                     self.disabled = True
@@ -164,6 +175,7 @@ class Engine:
         if self.disabled:
             return {"available": False, "moves": [], "accuracy": {}}
         moves = moves[:max_plies]
+        secs = max(0.04, min(secs, 8.0 / (len(moves) + 1)))   # uzun o'yinlarda ham tez tugasin
         board = chess.Board()
         positions = [board.copy()]
         for uci in moves:
@@ -182,7 +194,7 @@ class Engine:
                 out.append((pos, info))
             return out
         try:
-            infos = await self._run(go)
+            infos = await self._run(go, timeout=len(positions) * secs + 15)
         except Exception:
             return {"available": False, "moves": [], "accuracy": {}}
 
@@ -219,4 +231,5 @@ class Engine:
         return {"available": True, "moves": result, "accuracy": accuracy, "start_eval": evals[0]}
 
 
-engine = Engine()
+engine = Engine()      # bot yurishlari uchun
+analyzer = Engine()    # maslahat va tahlil uchun (bot yurishlarini kechiktirmaydi)

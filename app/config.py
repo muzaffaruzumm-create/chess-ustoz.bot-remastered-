@@ -46,6 +46,9 @@ class Settings:
     ai_api_key: str = ""
     ai_model: str = "gemini-2.0-flash"
     dev_mode: bool = False
+    disable_bot: bool = False
+    use_polling: bool = False
+    keepalive: bool = True
     port: int = 8000
     init_data_max_age: int = 24 * 3600
 
@@ -63,6 +66,9 @@ class Settings:
             ai_api_key=e("AI_API_KEY", "").strip(),
             ai_model=e("AI_MODEL", "gemini-2.0-flash").strip(),
             dev_mode=e("DEV_MODE", "0").strip() in ("1", "true", "True"),
+            disable_bot=e("DISABLE_BOT", "0").strip() in ("1", "true", "True"),
+            use_polling=e("USE_POLLING", "0").strip() in ("1", "true", "True"),
+            keepalive=e("KEEPALIVE", "1").strip() in ("1", "true", "True"),
             port=int(e("PORT", "8000") or 8000),
         )
 

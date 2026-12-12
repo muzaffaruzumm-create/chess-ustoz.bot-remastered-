@@ -6,28 +6,38 @@
 > AUTO belgilari orasini skript yozadi. Parol va tokenlarni yozma.
 
 ## Maqsad
-Shaxmat boti ustida istalgan profil yoki kompyuterdan uzilgan joydan davom etish.
-Kod GitHub'da: muzaffaruzumm-create/chess-ustoz.bot-remastered-
+Telegram Mini App: shaxmat o'rganish, botga (Stockfish, 3 daraja) qarshi va do'st/tasodifiy raqib bilan o'ynash.
+Texnik topshiriq: Project hujjati claude/texnik-topshiriq.md. Kod GitHub'da: muzaffaruzumm-create/chess-ustoz.bot-remastered-
+QOIDA: har bir g'oya/o'zgarishdan keyin foydalanuvchi ruxsatisiz yangi kod yozilmaydi; dizayn va funksiyalar savollar bilan kelishiladi.
 
 ## Bajarildi
-- davom.py yozildi (autosave, ARXIV.md, token taxmini, sirlarni tekshirish)
-- davom.py va ARXIV.md GitHub'ga yuklandi (2026-12-11)
+- 1-bo'lim: config, db, auth (Telegram initData), testlar
+- 2-bo'lim: o'yin yadrosi (qoidalar, soat, durang, taslim), Elo
+- 3-bo'lim: Stockfish (3 daraja, maslahat, tahlil) + zaxira dvigatel
+- 4-bo'lim: service.py (o'yinlar, bot, taklif havolasi, tasodifiy raqib, soat taymeri), api.py (REST + WebSocket /api/ws), bot.py (aiogram, webhook, admin buyruqlari), main.py
+- 64 ta avtomatik test o'tadi (pytest)
 
 ## Qoldi
-- Bot kodini GitHub'ga birinchi marta yuklash
-- Claude kodni o'qib chiqadi
+- 5-bo'lim: Mini App (webapp/): yog'och taxta, sensorda yurish, uz/ru, ekranlar
+- 6-bo'lim: darslar (0 dan pro gacha, ochiq manbalar) va AI ustoz (bepul xizmat)
+- 7-bo'lim: Dockerfile + bepul hosting, README, brauzerda sinov
 
 ## Hozirgi joy
-Repozitoriyda README.md, davom.py, ARXIV.md. Bot kodi hali yuklanmagan.
+Backend tayyor va sinalgan. webapp/index.html hozircha vaqtinchalik sahifa.
 
 ## Keyingi aniq qadam
-- Foydalanuvchi kodni push qiladi, keyin davom.py auto ishga tushiriladi.
+- 5-bo'lim: Mini App dizayni va ekranlarini foydalanuvchi bilan kelishib, so'ng yozish.
 
 ## Qarorlar va sabablari
-- GitHub orqali ishlaymiz: boshqa profildan ham ochiladi, kodni chatga qayta yuborish shart emas.
-- Rasm, video va shunga o'xshash fayllar yuborilmaydi.
+- GitHub orqali ishlaymiz; rasm/video yuborilmaydi.
+- Noldan yozildi. Taxta: Mini App, sensorda yurish. Bot darajalari: 3 (Oson/O'rta/Qiyin). Soat: vaqtsiz, 3, 5, 10, 30 daqiqa.
+- Do'st bilan: taklif havolasi + tasodifiy raqib. Til: uz (lotin), ru. Dizayn: klassik yog'och. Bepul server.
+- Reyting (Elo) faqat odamlar o'rtasida; bot o'yinlari reytingsiz. Takrorlanish 3 marta bo'lganda va 50 yurish qoidasida avtomatik durang.
+- Bot durang taklifini o'zi teng yoki yomon turganda qabul qiladi. Bir vaqtda bitta bot o'yini (yangisi eskisini bekor qiladi).
+- Bir foydalanuvchida eng ko'pi 5 ta ochiq odamlar o'yini.
 
 ## Muammolar
+- Tasdiqlanmagan: tarixdagi o'yinlarni qayta ko'rish ekrani, taxta/dona uslubi tanlovi (5-bo'limda so'raladi).
 
 <!-- AUTO:BOSHI -->
 <!-- AUTO:OXIRI -->
